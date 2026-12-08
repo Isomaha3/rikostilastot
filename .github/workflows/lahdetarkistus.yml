@@ -1,0 +1,31 @@
+name: "Lähdetarkistus: hae StatFin-luvut"
+
+# Ajetaan vain käsin (Actions-välilehti > tämä työnkulku > Run workflow).
+# Ei muuta sivua eikä tee committeja: luvut tallentuvat ladattavaksi
+# artefaktiksi "statfin-lahteet", josta yöajo lukee ne.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hae:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: pip install requests
+      - name: Hae luvut Tilastokeskuksesta
+        run: python tarkistukset/hae_lahteet.py lahteet
+      - name: Näytä yhteenveto ajon sivulla
+        if: always()
+        run: cat lahteet/yhteenveto.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: statfin-lahteet
+          path: lahteet/
+          retention-days: 90
