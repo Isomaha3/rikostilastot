@@ -38,6 +38,13 @@ jobs:
       - name: Hae uudet tilastot ja päivitä dashboard
         run: python update_stats.py
 
+      # Paneelien tulkintatekstit on kirjoitettu käsin. Jos uudet luvut
+      # tekevät jostain väitteestä virheellisen, ajo näyttää varoituksen,
+      # mutta luvut tallennetaan silti. Teksti korjataan käsin.
+      - name: Tarkista tulkintatekstit
+        continue-on-error: true
+        run: python tarkistukset/tulkintatekstit.py
+
       - name: Tallenna muutokset GitHubiin
         run: |
           git config user.name "Automaattinen päivitys"
